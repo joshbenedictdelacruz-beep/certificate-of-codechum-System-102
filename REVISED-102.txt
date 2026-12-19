@@ -1,0 +1,472 @@
+
+#include <iostream>
+#include <string>
+#include <iomanip>
+
+using namespace std;
+
+const int MAX_PRODUCTS = 24;
+const int MAX_TRANSACTIONS = 100;
+
+struct Product {
+    int id;
+    string name;
+    string category;
+    double price;
+    int stock;
+};
+
+struct Transaction {
+    string customerName;
+    string productName;
+    int quantity;
+    double total;
+    double amountPaid;
+    double change;
+    string paymentStatus;
+};
+
+void displayProducts(const Product products[], int size);
+void buyProduct(Product products[], int size, Transaction transactions[], int& count);
+void restockProduct(Product products[], int size);
+void displayTransactions(const Transaction transactions[], int count);
+void printHeader(const string& title);
+
+int main() {
+
+    Product petShop[MAX_PRODUCTS] = {
+        {101, "Dog Food", "Pet Food", 350.00, 10},
+        {102, "Cat Food", "Pet Food", 300.00, 10},
+        {103, "Puppy Food", "Pet Food", 400.00, 8},
+        {104, "Kitten Food", "Pet Food", 380.00, 8},
+        {105, "Dog Treats", "Treats", 120.00, 15},
+        {106, "Cat Treats", "Treats", 110.00, 12},
+        {107, "Pet Shampoo", "Grooming", 180.00, 8},
+        {108, "Pet Soap", "Grooming", 90.00, 10},
+        {109, "Pet Collar", "Accessories", 150.00, 10},
+        {110, "Pet Leash", "Accessories", 200.00, 10},
+        {111, "Pet Harness", "Accessories", 280.00, 7},
+        {112, "Food Bowl", "Accessories", 100.00, 12},
+        {113, "Water Dispenser", "Accessories", 250.00, 6},
+        {114, "Pet Bed", "Accessories", 650.00, 5},
+        {115, "Pet Cage", "Accessories", 1200.00, 4},
+        {116, "Pet Carrier", "Accessories", 850.00, 5},
+        {117, "Rubber Ball", "Toys", 80.00, 15},
+        {118, "Chew Toy", "Toys", 130.00, 12},
+        {119, "Cat Toy", "Toys", 100.00, 10},
+        {120, "Scratching Post", "Toys", 450.00, 5},
+        {121, "Cat Litter", "Pet Care", 220.00, 10},
+        {122, "Litter Box", "Pet Care", 350.00, 6},
+        {123, "Toothbrush Kit", "Pet Care", 160.00, 8},
+        {124, "Nail Clipper", "Pet Care", 140.00, 7}
+    };
+
+    Transaction transactions[MAX_TRANSACTIONS];
+
+    int transactionCount = 0;
+    int choice;
+
+    do {
+
+        cout << "\n";
+        cout << "================================================\n";
+        cout << "             PET SHOP MANAGEMENT SYSTEM         \n";
+        cout << "================================================\n";
+        cout << " [1] View Available Products\n";
+        cout << " [2] Buy Products\n";
+        cout << " [3] Restock Products\n";
+        cout << " [4] View Transaction History\n";
+        cout << " [5] Exit\n";
+        cout << "================================================\n";
+        cout << "Enter your choice (1-5): ";
+
+        if (!(cin >> choice)) {
+            cout << "\nInvalid input! Please enter a number.\n";
+            cin.clear();
+            cin.ignore(1000, '\n');
+            continue;
+        }
+
+        cin.ignore(1000, '\n');
+
+        switch (choice) {
+
+            case 1:
+                displayProducts(petShop, MAX_PRODUCTS);
+                break;
+
+            case 2:
+                buyProduct(petShop, MAX_PRODUCTS, transactions, transactionCount);
+                break;
+
+            case 3:
+                restockProduct(petShop, MAX_PRODUCTS);
+                break;
+
+            case 4:
+                displayTransactions(transactions, transactionCount);
+                break;
+
+            case 5:
+                cout << "\nThank you for shopping at PET SHOP!\n";
+                cout << "Have a nice day!\n";
+                break;
+
+            default:
+                cout << "\nInvalid choice! Please select between 1 and 5.\n";
+                break;
+        }
+
+        if (choice != 5) {
+            cout << "\nPress Enter to continue...";
+            cin.get();
+        }
+
+    } while (choice != 5);
+
+    return 0;
+}
+
+
+void printHeader(const string& title) {
+
+    cout << "\n================================================\n";
+    cout << " " << title << "\n";
+    cout << "================================================\n";
+}
+
+
+void displayProducts(const Product products[], int size) {
+
+    printHeader("AVAILABLE PET SHOP PRODUCTS");
+
+    cout << left << setw(8) << "ID"
+         << setw(24) << "Product"
+         << setw(16) << "Category"
+         << setw(13) << "Price"
+         << "Stock\n";
+
+    cout << "------------------------------------------------------------\n";
+
+    for (int i = 0; i < size; i++) {
+
+        cout << left << setw(8) << products[i].id
+             << setw(24) << products[i].name
+             << setw(16) << products[i].category
+             << "PHP " << setw(8) << fixed << setprecision(2)
+             << products[i].price
+             << products[i].stock << "\n";
+    }
+
+    cout << "------------------------------------------------------------\n";
+}
+
+
+void buyProduct(Product products[], int size,
+                Transaction transactions[], int& count) {
+
+    int productID;
+    int quantity;
+    int selectedIndex = -1;
+    string customerName;
+
+    double total;
+    double amountPaid;
+    double change;
+
+    string paymentStatus;
+
+    if (count >= MAX_TRANSACTIONS) {
+        cout << "\nTransaction records are full!\n";
+        return;
+    }
+
+    displayProducts(products, size);
+
+    cout << "\nEnter Product ID: ";
+
+    if (!(cin >> productID)) {
+        cout << "Invalid Product ID!\n";
+        cin.clear();
+        cin.ignore(1000, '\n');
+        return;
+    }
+
+    cin.ignore(1000, '\n');
+
+    for (int i = 0; i < size; i++) {
+
+        if (products[i].id == productID) {
+            selectedIndex = i;
+            break;
+        }
+    }
+
+    if (selectedIndex == -1) {
+        cout << "\nProduct not found!\n";
+        return;
+    }
+
+    if (products[selectedIndex].stock <= 0) {
+        cout << "\nProduct is out of stock!\n";
+        return;
+    }
+
+    cout << "Enter Customer Name: ";
+    getline(cin, customerName);
+
+    if (customerName.empty()) {
+        cout << "\nCustomer name cannot be empty!\n";
+        return;
+    }
+
+    cout << "Enter Quantity: ";
+
+    if (!(cin >> quantity)) {
+        cout << "\nInvalid quantity!\n";
+        cin.clear();
+        cin.ignore(1000, '\n');
+        return;
+    }
+
+    cin.ignore(1000, '\n');
+
+    if (quantity <= 0) {
+        cout << "\nQuantity must be greater than zero!\n";
+        return;
+    }
+
+    if (quantity > products[selectedIndex].stock) {
+        cout << "\nNot enough stock available!\n";
+        cout << "Available Stock: " << products[selectedIndex].stock << "\n";
+        return;
+    }
+
+    // Calculate the total purchase amount
+    total = products[selectedIndex].price * quantity;
+
+    cout << "\n================================================\n";
+    cout << "                 PAYMENT DETAILS                \n";
+    cout << "================================================\n";
+
+    cout << "Customer Name : " << customerName << "\n";
+    cout << "Product       : " << products[selectedIndex].name << "\n";
+    cout << "Quantity      : " << quantity << "\n";
+    cout << "Unit Price    : PHP " << fixed << setprecision(2)
+         << products[selectedIndex].price << "\n";
+
+    cout << "------------------------------------------------\n";
+    cout << "TOTAL AMOUNT  : PHP " << total << "\n";
+    cout << "------------------------------------------------\n";
+
+    cout << "Enter Amount Paid: PHP ";
+
+    if (!(cin >> amountPaid)) {
+        cout << "\nInvalid payment amount!\n";
+        cin.clear();
+        cin.ignore(1000, '\n');
+        return;
+    }
+
+    cin.ignore(1000, '\n');
+
+    if (amountPaid < 0) {
+        cout << "\nPayment cannot be negative!\n";
+        return;
+    }
+
+    // Check if the customer's payment is enough
+    if (amountPaid < total) {
+
+        cout << "\n================================================\n";
+        cout << "              INSUFFICIENT PAYMENT              \n";
+        cout << "================================================\n";
+
+        cout << "Total Amount : PHP " << total << "\n";
+        cout << "Amount Paid  : PHP " << amountPaid << "\n";
+        cout << "Remaining    : PHP " << total - amountPaid << "\n";
+
+        cout << "------------------------------------------------\n";
+        cout << "Sorry! Your payment is not enough.\n";
+        cout << "Please provide the remaining amount.\n";
+        cout << "No purchase has been recorded.\n";
+
+        return;
+    }
+
+    // Calculate the customer's change
+    change = amountPaid - total;
+
+    // Identify the payment status
+    if (change == 0.0) {
+        paymentStatus = "EXACT AMOUNT";
+    }
+    else {
+        paymentStatus = "WITH CHANGE";
+    }
+
+    // Update product stock after successful payment
+    products[selectedIndex].stock -= quantity;
+
+    // Save the completed transaction
+    transactions[count].customerName = customerName;
+    transactions[count].productName = products[selectedIndex].name;
+    transactions[count].quantity = quantity;
+    transactions[count].total = total;
+    transactions[count].amountPaid = amountPaid;
+    transactions[count].change = change;
+    transactions[count].paymentStatus = paymentStatus;
+
+    count++;
+
+    // Display the purchase receipt
+    printHeader("PET SHOP - OFFICIAL RECEIPT");
+
+    cout << "\n";
+    cout << "              Thank you for shopping!\n";
+    cout << "------------------------------------------------\n";
+
+    cout << left << setw(20) << "Customer Name"
+         << ": " << customerName << "\n";
+
+    cout << left << setw(20) << "Product"
+         << ": " << products[selectedIndex].name << "\n";
+
+    cout << left << setw(20) << "Quantity"
+         << ": " << quantity << "\n";
+
+    cout << left << setw(20) << "Unit Price"
+         << ": PHP " << fixed << setprecision(2)
+         << products[selectedIndex].price << "\n";
+
+    cout << "------------------------------------------------\n";
+
+    cout << left << setw(20) << "TOTAL AMOUNT"
+         << ": PHP " << total << "\n";
+
+    cout << left << setw(20) << "AMOUNT PAID"
+         << ": PHP " << amountPaid << "\n";
+
+    cout << left << setw(20) << "CHANGE"
+         << ": PHP " << change << "\n";
+
+    cout << "------------------------------------------------\n";
+
+    cout << "PAYMENT STATUS: " << paymentStatus << "\n";
+
+    cout << "------------------------------------------------\n";
+
+    cout << "Remaining Stock : "
+         << products[selectedIndex].stock << "\n";
+
+    cout << "------------------------------------------------\n";
+
+    cout << "          PURCHASE SUCCESSFUL!\n";
+    cout << "        Thank you for shopping!\n";
+
+    cout << "================================================\n";
+}
+
+
+void restockProduct(Product products[], int size) {
+
+    int productID;
+    int quantity;
+    int selectedIndex = -1;
+
+    printHeader("RESTOCK PRODUCTS");
+
+    displayProducts(products, size);
+
+    cout << "\nEnter Product ID: ";
+
+    if (!(cin >> productID)) {
+        cout << "\nInvalid Product ID!\n";
+        cin.clear();
+        cin.ignore(1000, '\n');
+        return;
+    }
+
+    cin.ignore(1000, '\n');
+
+    for (int i = 0; i < size; i++) {
+
+        if (products[i].id == productID) {
+            selectedIndex = i;
+            break;
+        }
+    }
+
+    if (selectedIndex == -1) {
+        cout << "\nProduct not found!\n";
+        return;
+    }
+
+    cout << "Enter Additional Stock: ";
+
+    if (!(cin >> quantity)) {
+        cout << "\nInvalid quantity!\n";
+        cin.clear();
+        cin.ignore(1000, '\n');
+        return;
+    }
+
+    cin.ignore(1000, '\n');
+
+    if (quantity <= 0) {
+        cout << "\nQuantity must be greater than zero!\n";
+        return;
+    }
+
+    products[selectedIndex].stock += quantity;
+
+    cout << "\nStock successfully updated!\n";
+    cout << "Product       : " << products[selectedIndex].name << "\n";
+    cout << "Added Stock   : " << quantity << "\n";
+    cout << "Current Stock : " << products[selectedIndex].stock << "\n";
+}
+
+
+void displayTransactions(const Transaction transactions[], int count) {
+
+    printHeader("TRANSACTION HISTORY");
+
+    if (count == 0) {
+        cout << "No transactions recorded yet.\n";
+        return;
+    }
+
+    for (int i = 0; i < count; i++) {
+
+        cout << "\n";
+        cout << "================================================\n";
+        cout << "              TRANSACTION RECEIPT               \n";
+        cout << "================================================\n";
+
+        cout << "Transaction No. : " << i + 1 << "\n";
+        cout << "Customer Name   : " << transactions[i].customerName << "\n";
+        cout << "Product         : " << transactions[i].productName << "\n";
+        cout << "Quantity        : " << transactions[i].quantity << "\n";
+
+        cout << "------------------------------------------------\n";
+
+        cout << "Total Amount    : PHP "
+             << fixed << setprecision(2)
+             << transactions[i].total << "\n";
+
+        cout << "Amount Paid     : PHP "
+             << transactions[i].amountPaid << "\n";
+
+        cout << "Change          : PHP "
+             << transactions[i].change << "\n";
+
+        cout << "------------------------------------------------\n";
+
+        cout << "Payment Status  : "
+             << transactions[i].paymentStatus << "\n";
+
+        cout << "================================================\n";
+    }
+
+    cout << "\nTotal Transactions: " << count << "\n";
+}
